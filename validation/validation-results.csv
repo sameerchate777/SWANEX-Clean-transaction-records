@@ -1,0 +1,8 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input,"525 in = 25 duplicates + 17 quarantined + 483 accepted; no duplicate order_id, no invalid dates or missing prices in clean file","in=525, dups=25, quarantined=17, accepted=483",PASS,quality-log.json; removed-duplicates.csv; quarantined-rows.csv
+T01b,Normal input: clean file integrity,order_id unique; unit_price complete; all dates valid ISO; 4 trimmed categories only,"unique_ids=True, null_prices=0, categories=['Accessories', 'Electronics', 'Home', 'Office']",PASS,retail-sales-clean.csv checked with pandas
+T02,Missing or empty input,Header-only file handled without crash; 0 rows accepted,"no crash; accepted=0, quarantined=0",PASS,clean(empty DataFrame) in run_validation.py
+T02b,Missing required column,Clear error naming missing column 'unit_price',ValueError: Missing required columns: ['unit_price'],PASS,clean(raw without unit_price)
+T03,Constraint violation,"5 bad rows (impossible date, missing price, negative qty, negative price, unknown category) quarantined; 1 valid row accepted","quarantined=5 reasons=['invalid_date', 'missing_unit_price', 'invalid_quantity', 'non_positive_unit_price', 'unknown_category']; accepted=['ORD-X6']",PASS,synthetic 6-row test frame in run_validation.py
+T04,Duplicate rule,Exact duplicate removed (keep first); distinct order with same amounts kept,"accepted=['ORD-A', 'ORD-B'], removed_source_rows=[3]",PASS,synthetic 3-row test frame
+T05,Revenue calculation,net_revenue = sum(quantity x unit_price) over non-returned accepted rows,net_revenue=699180.00,PASS,recomputed independently from clean CSV
